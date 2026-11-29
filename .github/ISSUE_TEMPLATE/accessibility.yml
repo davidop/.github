@@ -1,0 +1,21 @@
+name: Accessibility barrier / Barrera de accesibilidad
+description: Report a barrier without including private or sensitive information
+title: "[Accessibility]: "
+body:
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Barrier and expected behavior / Barrera y comportamiento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / Pasos para reproducir
+      description: Use synthetic examples only; do not include personal data, secrets or private recordings.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, page, OS, browser and assistive technology (if applicable)

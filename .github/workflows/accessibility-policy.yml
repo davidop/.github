@@ -1,0 +1,37 @@
+name: Reusable accessibility policy check
+on:
+  workflow_call:
+    inputs:
+      require_local_statement:
+        description: Require a project-specific statement instead of allowing an inherited default
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate statement
+        env:
+          REQUIRE_LOCAL: ${{ inputs.require_local_statement }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          paths = [Path('.github/ACCESSIBILITY.md'), Path('ACCESSIBILITY.md'), Path('docs/ACCESSIBILITY.md')]
+          existing = next((p for p in paths if p.is_file()), None)
+          if existing is None:
+              if os.environ['REQUIRE_LOCAL'].lower() == 'true':
+                  raise SystemExit('Project-specific accessibility statement required.')
+              print('No local statement: check inherited policy separately in GitHub UI.')
+              raise SystemExit(0)
+          content = existing.read_text(encoding='utf-8')
+          if not content.strip():
+              raise SystemExit('Empty accessibility statement.')
+          print(f'Nonempty accessibility statement found: {existing}. Not a conformance assessment.')
+          PY

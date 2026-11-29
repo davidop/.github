@@ -1,0 +1,33 @@
+name: Global accessibility governance
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    uses: ./.github/workflows/accessibility-policy.yml
+    with:
+      require_local_statement: true
+  governance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate governance files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          policy = Path('ACCESSIBILITY.md').read_text(encoding='utf-8')
+          for heading in ('## Scope and commitment', '## Known limitations and evaluation status', '## Reporting a barrier', '## Contributor expectations and maintenance'):
+              if heading not in policy:
+                  raise SystemExit(f'Missing section: {heading}')
+          for path in ('docs/accessibility-engineering.md', 'docs/agent-accessibility.md', '.github/ISSUE_TEMPLATE/accessibility.yml'):
+              if not Path(path).read_text(encoding='utf-8').strip():
+                  raise SystemExit(f'Empty file: {path}')
+          print('Governance structure verified; not a conformance assessment.')
+          PY
