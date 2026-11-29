@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic-home",
+  "tool": "fixture/1",
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "status": "completed",
+  "findings": [
+    {
+      "fingerprint": "old-label",
+      "severity": "serious"
+    }
+  ]
+}

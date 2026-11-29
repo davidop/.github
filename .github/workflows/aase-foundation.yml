@@ -1,0 +1,28 @@
+name: AASE foundation
+on:
+  pull_request:
+    paths:
+      - 'scripts/aase_gate.py'
+      - 'tests/test_aase_gate.py'
+      - 'examples/aase/**'
+      - 'specs/aase.md'
+      - 'docs/aase-*.md'
+      - 'ROADMAP.md'
+      - 'README.md'
+      - '.github/workflows/aase-foundation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aase-foundation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+      - run: python3 scripts/aase_gate.py --baseline examples/aase/baseline.json --current examples/aase/current.json --exceptions examples/aase/exceptions.json --as-of 2026-11-29
