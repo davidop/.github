@@ -1,0 +1,72 @@
+name: AASE real axe pilot
+on:
+  pull_request:
+    paths:
+      - 'scripts/axe_pilot.cjs'
+      - 'scripts/verify_axe_pilot.py'
+      - 'scripts/axe_adapter.py'
+      - 'scripts/aase_gate.py'
+      - '.github/workflows/axe-pilot.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/axe_pilot.cjs'
+      - 'scripts/verify_axe_pilot.py'
+      - 'scripts/axe_adapter.py'
+      - 'scripts/aase_gate.py'
+      - '.github/workflows/axe-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aase-axe-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-pilot:
+    if: github.repository == 'davidop/.github' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: davidop/mcp-vs-utcp-demo
+          ref: 83aac8783ab3733d422b097dc908f2d731f9ae8f
+          path: pilot-before
+          sparse-checkout: |
+            dashboard/index.html
+            docs/assets/architecture.svg
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: davidop/mcp-vs-utcp-demo
+          ref: 0838d25c559691943e8a0da7583976432d1fe994
+          path: pilot-after
+          sparse-checkout: |
+            dashboard/index.html
+            docs/assets/architecture.svg
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify pinned revisions
+        run: |
+          set -eu
+          test "$(git -C pilot-before rev-parse HEAD)" = 83aac8783ab3733d422b097dc908f2d731f9ae8f
+          test "$(git -C pilot-after rev-parse HEAD)" = 0838d25c559691943e8a0da7583976432d1fe994
+      - name: Install same pinned direct tools as previous audit
+        run: |
+          npm install --prefix "$RUNNER_TEMP/aase-axe" --ignore-scripts --no-save --no-audit --no-fund playwright@1.65.1 @axe-core/playwright@4.14.1
+          npm ls --prefix "$RUNNER_TEMP/aase-axe" --all
+          node "$RUNNER_TEMP/aase-axe/node_modules/playwright/cli.js" install chromium
+      - name: Scan actual public source and prove gate in both directions
+        run: |
+          set -eu
+          export NODE_PATH="$RUNNER_TEMP/aase-axe/node_modules"
+          node scripts/axe_pilot.cjs pilot-before pilot-after "$RUNNER_TEMP/axe-pilot.json"
+          python3 -m scripts.verify_axe_pilot "$RUNNER_TEMP/axe-pilot.json" > "$RUNNER_TEMP/pilot-result.json"
+          cat "$RUNNER_TEMP/pilot-result.json"
+          printf '### Real public axe pilot\n\n```json\n' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/pilot-result.json" >> "$GITHUB_STEP_SUMMARY"
+          printf '\n```\n' >> "$GITHUB_STEP_SUMMARY"
