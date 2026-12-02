@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "repository": "davidop/.github",
+  "owner": "davidop",
+  "tasks": [
+    {
+      "issue": 3,
+      "id": "AASE-12",
+      "title": "[AASE-12][P0] Factory dispatcher and safe admission",
+      "depends": []
+    },
+    {
+      "issue": 4,
+      "id": "AASE-04",
+      "title": "[AASE-04][P0] Normalize axe evidence and pilot adaptive regression gate",
+      "depends": [
+        3
+      ]
+    },
+    {
+      "issue": 5,
+      "id": "AASE-02",
+      "title": "[AASE-02][P0] Inventory and classify portfolio",
+      "depends": [
+        4
+      ]
+    },
+    {
+      "issue": 6,
+      "id": "AASE-03",
+      "title": "[AASE-03][P0] Verify accessibility findings and remediation",
+      "depends": [
+        4,
+        5
+      ]
+    },
+    {
+      "issue": 7,
+      "id": "AASE-05",
+      "title": "[AASE-05][P1] Six agent skills and isolated provider handoffs",
+      "depends": [
+        4
+      ]
+    },
+    {
+      "issue": 8,
+      "id": "AASE-06",
+      "title": "[AASE-06][P1] Profile-specific accessibility pilots",
+      "depends": [
+        6,
+        7
+      ]
+    },
+    {
+      "issue": 9,
+      "id": "AASE-07",
+      "title": "[AASE-07][P1] Accessible Mission Control and bilingual portal",
+      "depends": [
+        5,
+        8
+      ]
+    },
+    {
+      "issue": 10,
+      "id": "AASE-08",
+      "title": "[AASE-08][P1] Drift detection and staged rollout",
+      "depends": [
+        5,
+        8
+      ]
+    },
+    {
+      "issue": 11,
+      "id": "AASE-09",
+      "title": "[AASE-09][P2] Starter kit, branding and adoption examples",
+      "depends": [
+        8,
+        9
+      ]
+    },
+    {
+      "issue": 12,
+      "id": "AASE-10",
+      "title": "[AASE-10][P2] Reproducible benchmark suite",
+      "depends": [
+        7,
+        8
+      ]
+    },
+    {
+      "issue": 13,
+      "id": "AASE-11",
+      "title": "[AASE-11][P0] Manual verification and v1.0 release",
+      "depends": [
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+name: AASE factory dispatcher
+on:
+  workflow_dispatch:
+  issues:
+    types: [closed, reopened]
+  push:
+    branches: [main]
+    paths: ['factory/**', 'scripts/factory_dispatch.py', '.github/workflows/dispatcher.yml']
+  schedule:
+    - cron: '17 6 * * *'
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+concurrency:
+  group: aase-factory-dispatcher
+  cancel-in-progress: false
+jobs:
+  admission:
+    if: github.repository == 'davidop/.github' && github.event.repository.private == false && github.ref == 'refs/heads/main' && (github.event_name != 'issues' || github.event.sender.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Select next trusted task (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/factory_dispatch.py
