@@ -5,7 +5,8 @@ import sys
 
 def classify(repo, owner, as_of):
     name = repo.get("full_name") or repo.get("repository_full_name")
-    login = (repo.get("owner") or {}).get("login")
+    repo_owner = repo.get("owner")
+    login = repo_owner.get("login") if isinstance(repo_owner, dict) else None
     if login and login != owner:
         return "exclude-owner"
     if repo.get("archived") is True:
@@ -24,11 +25,13 @@ def classify(repo, owner, as_of):
         age = as_of - pushed
     except (KeyError, TypeError, ValueError, AttributeError):
         return "review"
-    if age.days < 0 or age.days > 365:
+    if age < datetime.timedelta(0) or age > datetime.timedelta(days=365):
         return "review"
     return "candidate"  # not write authorization
 
 def public_export(repos, owner, as_of, allowlist):
+    if isinstance(allowlist, str):
+        raise TypeError("allowlist must not be a string")
     return sorted({r.get("full_name") or r.get("repository_full_name")
                    for r in repos if r.get("visibility") == "public"
                    and classify(r, owner, as_of) == "candidate"
